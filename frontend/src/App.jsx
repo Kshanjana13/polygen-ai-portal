@@ -13,7 +13,10 @@ import {
   Trash2,
 } from 'lucide-react';
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const DEFAULT_PROD_API = 'https://polygen-backend.onrender.com';
+const API_BASE = (
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? DEFAULT_PROD_API : '')
+).replace(/\/$/, '');
 
 const DEFAULT_COMPARE = [
   { provider: 'groq', model: 'llama-3.3-70b-versatile' },
@@ -50,17 +53,31 @@ export default function App() {
   );
   const [pipelineResult, setPipelineResult] = useState(null);
 
-  // History
+  // History & connection state
   const [historyItems, setHistoryItems] = useState([]);
+  const [apiError, setApiError] = useState('');
+  const [loadingProviders, setLoadingProviders] = useState(true);
+
+  const loadProviders = async () => {
+    setLoadingProviders(true);
+    setApiError('');
+    try {
+      const res = await fetch(`${API_BASE}/api/providers`);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} from ${API_BASE || '/api'}/api/providers`);
+      }
+      const d = await res.json();
+      setProviders(Array.isArray(d.providers) ? d.providers : []);
+      setModalities(d.modalities || {});
+    } catch (err) {
+      setApiError(`Failed to load providers from backend (${API_BASE || '/api'}): ${err.message}`);
+    } finally {
+      setLoadingProviders(false);
+    }
+  };
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/providers`)
-      .then((r) => r.json())
-      .then((d) => {
-        setProviders(d.providers || []);
-        setModalities(d.modalities || {});
-      })
-      .catch(() => {});
+    loadProviders();
     loadHistory();
   }, []);
 
@@ -213,6 +230,16 @@ export default function App() {
           {configuredCount}/{providers.length || 12} Live Keys
         </span>
       </header>
+
+      {apiError && (
+        <div className="banner" style={{ marginBottom: 16 }}>
+          <AlertTriangle size={15} />
+          <span>{apiError}</span>
+          <button className="btn" style={{ marginLeft: 'auto', padding: '4px 10px' }} onClick={loadProviders}>
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* STUDIO TAB */}
       {tab === 'studio' && (

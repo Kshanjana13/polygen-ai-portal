@@ -18,13 +18,16 @@ import os
 
 app = FastAPI(title="PolyGen API", version="1.0.0")
 
-raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
-allowed_origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
+DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,https://polygen-ai-portal.vercel.app"
+raw_origins = os.getenv("ALLOWED_ORIGINS", DEFAULT_ORIGINS)
+allowed_origins = [o.strip().rstrip("/") for o in raw_origins.split(",") if o.strip()]
+if "https://polygen-ai-portal.vercel.app" not in allowed_origins and "*" not in allowed_origins:
+    allowed_origins.append("https://polygen-ai-portal.vercel.app")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

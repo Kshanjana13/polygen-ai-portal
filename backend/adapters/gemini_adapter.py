@@ -19,13 +19,13 @@ class GeminiAdapter(BaseAdapter):
     def default_models(self):
         return [
             {
-                "id": "gemini-2.0-flash",
-                "name": "Gemini 2.0 Flash",
+                "id": "gemini-2.5-flash",
+                "name": "Gemini 2.5 Flash",
                 "tasks": ["chat", "qa", "translation", "code", "summarise", "image_understanding", "video_summary"],
                 "modalities": ["text", "image", "video"],
-                "input_cost_per_1m": 0.10,
-                "output_cost_per_1m": 0.40,
-                "speed_score": 96,
+                "input_cost_per_1m": 0.15,
+                "output_cost_per_1m": 0.60,
+                "speed_score": 97,
             },
             {
                 "id": "gemini-2.5-pro",
@@ -34,7 +34,7 @@ class GeminiAdapter(BaseAdapter):
                 "modalities": ["text", "image", "video"],
                 "input_cost_per_1m": 1.25,
                 "output_cost_per_1m": 10.00,
-                "speed_score": 80,
+                "speed_score": 82,
             },
         ]
 

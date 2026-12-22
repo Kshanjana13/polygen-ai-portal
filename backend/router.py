@@ -190,6 +190,7 @@ async def execute_with_fallback(
             res = await adapter.run(task=task, model=model, prompt=prompt, options=options)
             res["simulated"] = False
             res["fallback_used"] = False
+            res["is_error"] = False
             return res
         except AdapterError as err:
             # Find a configured fallback provider for the same task
@@ -203,21 +204,59 @@ async def execute_with_fallback(
                         fb_res = await fb_adapter.run(task=task, model=fb_model, prompt=prompt, options=options)
                         fb_res["simulated"] = False
                         fb_res["fallback_used"] = True
+                        fb_res["is_error"] = False
                         fb_res["fallback_from"] = f"{adapter.display_name} ({model})"
                         fb_res["fallback_reason"] = err.message
                         return fb_res
                     except AdapterError:
                         continue
-            # If no live fallback succeeded, return a visible simulated fallback
-            sim = simulate_response(provider_id, adapter, task, model, prompt)
-            sim["fallback_used"] = True
-            sim["fallback_from"] = f"{adapter.display_name} ({model})"
-            sim["fallback_reason"] = f"{err.message} — switched to preview fallback"
-            return sim
+            # No live fallback succeeded — return transparent error with zero fake metrics
+            return {
+                "provider": provider_id,
+                "provider_name": adapter.display_name,
+                "model": model,
+                "task": task,
+                "output_text": f"Error from {adapter.display_name} ({model}): {err.message}",
+                "word_count": 0,
+                "media_url": None,
+                "media_type": None,
+                "simulated": False,
+                "is_error": True,
+                "error_code": err.code,
+                "error_message": err.message,
+                "fallback_used": False,
+                "metrics": {
+                    "latency_ms": 0,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "total_tokens": 0,
+                    "units": 0,
+                    "unit_label": "tokens",
+                    "estimated_cost_usd": 0.0,
+                },
+            }
 
-    # Unconfigured provider -> graceful visible preview fallback (never breaks the app!)
-    sim = simulate_response(provider_id, adapter, task, model, prompt)
-    sim["fallback_used"] = True
-    sim["fallback_from"] = f"{adapter.display_name} ({model})"
-    sim["fallback_reason"] = f"Not configured ({adapter.env_key} missing) — showing preview fallback"
-    return sim
+    # Unconfigured provider -> transparent not_configured status with zero fake metrics
+    return {
+        "provider": provider_id,
+        "provider_name": adapter.display_name,
+        "model": model,
+        "task": task,
+        "output_text": f"Not configured: Add {adapter.env_key} on the server to run live requests with {adapter.display_name} ({model}).",
+        "word_count": 0,
+        "media_url": None,
+        "media_type": None,
+        "simulated": False,
+        "is_error": False,
+        "not_configured": True,
+        "fallback_used": False,
+        "metrics": {
+            "latency_ms": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0,
+            "units": 0,
+            "unit_label": "tokens",
+            "estimated_cost_usd": 0.0,
+        },
+    }

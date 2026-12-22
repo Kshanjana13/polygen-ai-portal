@@ -162,24 +162,30 @@ async def compare_models(req: CompareRequest):
     ]
     results = await asyncio.gather(*tasks)
 
-    # Identify fastest & cheapest winner badges
-    fastest = min(results, key=lambda r: r["metrics"]["latency_ms"])
-    cheapest = min(results, key=lambda r: r["metrics"]["estimated_cost_usd"])
+    # Identify fastest & cheapest winner badges ONLY among successful live responses
+    live_results = [r for r in results if not r.get("is_error") and not r.get("not_configured")]
+    fastest = min(live_results, key=lambda r: r["metrics"]["latency_ms"]) if live_results else None
+    cheapest = min(live_results, key=lambda r: r["metrics"]["estimated_cost_usd"]) if live_results else None
     for r in results:
         r["badges"] = []
-        if r is fastest:
+        if fastest and r is fastest:
             r["badges"].append("Fastest")
-        if r is cheapest:
+        if cheapest and r is cheapest:
             r["badges"].append("Lowest cost")
 
+    summary_note = (
+        f"Compared {len(results)} models ({len(live_results)} live). Fastest: {fastest['model']} ({fastest['metrics']['latency_ms']} ms)."
+        if fastest
+        else f"Compared {len(results)} models (0 live responses)."
+    )
     history.add({
         "mode": "compare",
         "task": req.task,
         "provider": f"{len(results)} models",
         "model": ", ".join(r["model"] for r in results[:3]),
         "prompt": req.prompt[:180],
-        "output": f"Compared {len(results)} models. Fastest: {fastest['model']} ({fastest['metrics']['latency_ms']} ms).",
-        "metrics": fastest["metrics"],
+        "output": summary_note,
+        "metrics": fastest["metrics"] if fastest else {"latency_ms": 0, "estimated_cost_usd": 0.0, "units": 0, "unit_label": "tokens"},
     })
     return {"task": req.task, "prompt": req.prompt, "results": results}
 

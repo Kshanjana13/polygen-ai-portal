@@ -21,7 +21,7 @@ const API_BASE = (
 const DEFAULT_COMPARE = [
   { provider: 'groq', model: 'llama-3.3-70b-versatile' },
   { provider: 'openai', model: 'gpt-4o-mini' },
-  { provider: 'gemini', model: 'gemini-2.5-flash' },
+  { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
 ];
 
 export default function App() {

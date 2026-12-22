@@ -23,12 +23,12 @@ class OpenRouterAdapter(OpenAICompatibleAdapter):
                 "speed_score": 90,
             },
             {
-                "id": "google/gemini-2.0-flash-001",
-                "name": "Gemini 2.0 Flash (via OR)",
+                "id": "google/gemini-3.5-flash-lite",
+                "name": "Gemini 3.5 Flash-Lite (via OR)",
                 "tasks": ["chat", "qa", "translation", "code", "summarise", "image_understanding"],
                 "modalities": ["text", "image"],
                 "input_cost_per_1m": 0.10,
                 "output_cost_per_1m": 0.40,
-                "speed_score": 94,
+                "speed_score": 96,
             },
         ]

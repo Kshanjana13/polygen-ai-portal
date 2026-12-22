@@ -1,0 +1,25 @@
+# Environment & Secrets (NEVER commit these!)
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+backend/history_store.json
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
